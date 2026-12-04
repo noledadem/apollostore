@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APOLLO STORE — Thời Trang & Phụ Kiện Dark Gothic</title>
+  <meta name="description" content="Apollo Store — Bộ sưu tập thời trang, nhẫn bạc, dây chuyền, kính mắt và phụ kiện phong cách Dark Gothic cổ điển. Đồ án lập trình web thương mại điện tử." />
+  <meta name="keywords" content="Apollo Store, thời trang gothic, nhẫn bạc Apollo, phụ kiện darkwear, đồ án web bán hàng" />
+  <meta property="og:title" content="APOLLO STORE — Dark Gothic Collection" />
+  <meta property="og:description" content="Khám phá 18 thiết kế trang phục và phụ kiện chế tác mang dấu ấn thần thoại cổ đại." />
+  <meta property="og:image" content="./images/00_anh_nen.png" />
+  <link rel="icon" type="image/jpeg" href="./images/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&family=Pirata+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body style="margin:0;color:#f2f2f2;font-family:'Inter',sans-serif;">
+  <div class="bg"></div>
+
+  <header>
+    <a href="#" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;">
+      <div class="mark"></div>
+      <span style="font-family:'Pirata One',serif;font-size:1.7rem;letter-spacing:2px;">APOLLO</span>
+    </a>
+    <nav style="display:flex;gap:18px;align-items:center;">
+      <a href="#products">Bộ sưu tập</a>
+      <a href="#about">Thương hiệu</a>
+      <a href="./admin.html" style="color:#a6a6a6;font-size:0.85rem;">Quản trị</a>
+      <button id="open-lookup-btn" style="background:transparent;color:#fff;border:1px solid #444;padding:8px 14px;border-radius:4px;cursor:pointer;font-size:0.9rem;">
+        Tra cứu đơn
+      </button>
+      <button id="open-cart-btn" style="background:#9b1c2c;color:#fff;border:none;padding:9px 16px;border-radius:4px;cursor:pointer;font-weight:600;">
+        Giỏ hàng (<span id="cart-count">0</span>)
+      </button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>APOLLO ARCHIVE</h1>
+    <p style="max-width:580px;margin:0 auto 28px;color:#b5b5b5;line-height:1.6;">
+      Trang phục và chế tác phụ kiện mang cảm hứng thần thoại & bóng tối. Phiên bản giới hạn.
+    </p>
+    <a href="#products" style="background:#c2283b;color:#fff;padding:12px 30px;text-decoration:none;border-radius:4px;font-weight:600;display:inline-block;">
+      Xem 18 thiết kế
+    </a>
+  </section>
+
+  <main id="products" style="max-width:1200px;margin:0 auto;padding:30px 20px 60px;">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px;">
+      <h2 style="font-family:'Cormorant Garamond',serif;font-size:2.1rem;margin:0;">BỘ SƯU TẬP</h2>
+      <input id="search-input" type="text" placeholder="Tìm tên sản phẩm..." style="padding:9px 14px;background:#141414;border:1px solid #333;color:#fff;border-radius:4px;min-width:240px;" />
+    </div>
+
+    <div class="filter-bar" id="filter-bar">
+      <button class="filter-btn active" data-cat="ALL">Tất cả (18)</button>
+      <button class="filter-btn" data-cat="CLOTHING">Trang phục</button>
+      <button class="filter-btn" data-cat="JEWELRY">Trang sức</button>
+      <button class="filter-btn" data-cat="ACCESSORY">Phụ kiện & Túi</button>
+    </div>
+
+    <div id="product-grid" class="grid"></div>
+  </main>
+
+  <section id="about" class="about" style="max-width:900px;margin:40px auto;padding:32px 24px;">
+    <div class="lore">
+      <h2 style="font-family:'Cormorant Garamond',serif;font-size:1.9rem;margin-top:0;color:#c2283b;">CÂU CHUYỆN APOLLO</h2>
+      <p style="color:#bbb;line-height:1.7;margin-bottom:0;">
+        Lấy tên từ những biểu tượng thần thoại cổ đại, từng mẫu áo, nhẫn bạc, kính mắt cho đến vật phẩm sưu tầm của Apollo đều được hoàn thiện tỉ mỉ với sắc đen chủ đạo và dấu ấn riêng biệt.
+      </p>
+    </div>
+  </section>
+
+  <section id="contact" class="contact" style="text-align:center;padding:48px 20px;">
+    <h3 style="margin:0 0 8px;letter-spacing:1px;color:#aaa;">HOTLINE HỖ TRỢ ĐỒ ÁN</h3>
+    <p style="font-size:1.6rem;color:#c2283b;font-weight:700;margin:0;">0909 123 456</p>
+  </section>
+
+  <footer style="text-align:center;padding:24px;font-size:0.9rem;line-height:1.6;">
+    <div>© 2026 APOLLO STORE.</div>
+    <div style="color:#999;">Lưu ý: Đây là sản phẩm đồ án / bài tập môn học phục vụ mục đích học tập, không thực hiện giao dịch mua bán thương mại thật.</div>
+  </footer>
+
+  <!-- Ngăn kéo giỏ hàng -->
+  <aside id="cart-drawer" class="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2a2a2a;padding-bottom:12px;">
+      <h3 style="margin:0;">Giỏ hàng của bạn</h3>
+      <button id="close-cart-btn" style="background:none;border:none;color:#fff;font-size:1.6rem;cursor:pointer;line-height:1;">&times;</button>
+    </div>
+    <div id="cart-items" style="flex:1;overflow-y:auto;margin:14px 0;"></div>
+    <div style="border-top:1px solid #2a2a2a;padding-top:12px;">
+      <div style="display:flex;justify-content:space-between;font-weight:600;font-size:1.1rem;margin-bottom:14px;">
+        <span>Tổng thanh toán:</span>
+        <span id="cart-total" style="color:#c2283b;">0 ₫</span>
+      </div>
+      <form id="checkout-form" class="fbox" style="display:flex;flex-direction:column;gap:9px;">
+        <input type="text" name="customer_name" placeholder="Họ và tên người nhận *" required style="padding:10px;background:#0a0a0a;border:1px solid #333;color:#fff;border-radius:4px;" />
+        <input type="tel" name="phone" placeholder="Số điện thoại (10 số) *" required style="padding:10px;background:#0a0a0a;border:1px solid #333;color:#fff;border-radius:4px;" />
+        <input type="text" name="address" placeholder="Địa chỉ giao hàng chi tiết *" required style="padding:10px;background:#0a0a0a;border:1px solid #333;color:#fff;border-radius:4px;" />
+        <select name="payment_method" style="padding:10px;background:#0a0a0a;border:1px solid #333;color:#fff;border-radius:4px;">
+          <option value="COD">Thanh toán khi nhận hàng (COD)</option>
+          <option value="BANK">Chuyển khoản ngân hàng (Mô phỏng)</option>
+        </select>
+        <button type="submit" style="background:#9b1c2c;color:#fff;border:none;padding:12px;border-radius:4px;font-weight:600;cursor:pointer;margin-top:4px;">
+          XÁC NHẬN ĐẶT HÀNG
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Modal chi tiết sản phẩm -->
+  <div id="product-modal" class="modal">
+    <div style="background:#141414;border:1px solid #333;border-radius:8px;max-width:500px;width:100%;padding:24px;position:relative;">
+      <button id="close-modal-btn" style="position:absolute;top:10px;right:14px;background:none;border:none;color:#fff;font-size:1.6rem;cursor:pointer;">&times;</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal tra cứu đơn hàng -->
+  <div id="lookup-modal" class="modal">
+    <div style="background:#141414;border:1px solid #333;border-radius:8px;max-width:540px;width:100%;padding:24px;position:relative;max-height:85vh;display:flex;flex-direction:column;">
+      <button id="close-lookup-btn" style="position:absolute;top:10px;right:14px;background:none;border:none;color:#fff;font-size:1.6rem;cursor:pointer;">&times;</button>
+      <h2 style="margin:0 0 14px;font-family:'Cormorant Garamond',serif;">TRA CỨU ĐƠN HÀNG</h2>
+      <form id="lookup-form" style="display:flex;gap:8px;margin-bottom:16px;">
+        <input id="lookup-phone" type="tel" placeholder="Nhập số điện thoại đã đặt hàng..." required style="flex:1;padding:10px;background:#0a0a0a;border:1px solid #333;color:#fff;border-radius:4px;" />
+        <button type="submit" style="background:#9b1c2c;color:#fff;border:none;padding:10px 18px;border-radius:4px;cursor:pointer;font-weight:600;">Tìm</button>
+      </form>
+      <div id="lookup-results" style="overflow-y:auto;flex:1;"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
