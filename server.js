@@ -1,186 +1,119 @@
 const express = require('express');
-const Database = require('better-sqlite3');
+const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const app = express();
-const db = new Database('apollo.db');
+const PORT = process.env.PORT || 3000;
 const ADMIN_KEY = 'apollo2026';
+const DB_FILE = path.join(__dirname, 'database.json');
 
-db.pragma('foreign_keys = ON');
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// 1. Tạo 3 bảng chuẩn quan hệ
-db.exec(`
-  CREATE TABLE IF NOT EXISTS products (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    category TEXT NOT NULL,
-    price INTEGER NOT NULL CHECK(price >= 0),
-    image TEXT NOT NULL,
-    description TEXT,
-    stock INTEGER NOT NULL DEFAULT 0 CHECK(stock >= 0)
-  );
+// Dữ liệu gốc 18 sản phẩm (sửa trực tiếp tên, giá, ảnh tại đây)
+const seedProducts = [
+  { id: 1, name: 'Hoodie Helios', category: 'CLOTHING', price: 790000, image: './images/01_Hoodie_Helios.png', description: 'Áo hoodie nỉ chân cua 450gsm màu đen washed, in lụa mặt trời cổ đại.', stock: 15 },
+  { id: 2, name: 'Áo Thun Dawn', category: 'CLOTHING', price: 390000, image: './images/02_Ao_thun_Dawn.png', description: 'Áo thun cotton 2 chiều phom boxy rộng rãi, cổ bo dày dặn.', stock: 25 },
+  { id: 3, name: 'Nhẫn Halo', category: 'JEWELRY', price: 450000, image: './images/03_Nhan_Halo.png', description: 'Nhẫn hợp kim bạc không gỉ đúc nguyên khối, xử lý oxy hóa cổ điển.', stock: 18 },
+  { id: 4, name: 'Dây Chuyền Lunar', category: 'JEWELRY', price: 520000, image: './images/04_Day_chuyen_Lunar.png', description: 'Dây chuyền mắt xích bản vừa kèm mặt trăng khuyết khắc nổi.', stock: 20 },
+  { id: 5, name: 'Mũ Lưỡi Trai Dusk', category: 'ACCESSORY', price: 320000, image: './images/05_Mu_luoi_trai_Dusk.png', description: 'Mũ kaki wash bạc màu bụi bặm, thêu nổi biểu tượng Apollo.', stock: 22 },
+  { id: 6, name: 'Mặt Dây Sol', category: 'JEWELRY', price: 420000, image: './images/06_Mat_day_Sol.png', description: 'Mặt dây chuyền biểu tượng nhật thần chạm khắc tinh xảo.', stock: 15 },
+  { id: 7, name: 'Vòng Tay Delphi', category: 'JEWELRY', price: 480000, image: './images/07_Vong_tay_Delphi.png', description: 'Vòng tay xích dày kèm khóa bấm chắc chắn phong cách Gothic.', stock: 16 },
+  { id: 8, name: 'Quần Boxer Nyx', category: 'CLOTHING', price: 220000, image: './images/08_Quan_boxer_Nyx.png', description: 'Quần boxer cotton co giãn thoáng mát, cạp thun dệt chữ Apollo.', stock: 30 },
+  { id: 9, name: 'Quần Short Erebus', category: 'CLOTHING', price: 460000, image: './images/09_Quan_short_Erebus.png', description: 'Quần short nỉ cắt gấu thô phóng khoáng, túi hộp hai bên.', stock: 20 },
+  { id: 10, name: 'Balo Python', category: 'ACCESSORY', price: 890000, image: './images/10_Balo_Python.png', description: 'Balo da PU vân rắn chống thấm nước, ngăn laptop 15.6 inch.', stock: 10 },
+  { id: 11, name: 'Kính Pythia', category: 'ACCESSORY', price: 650000, image: './images/11_Kinh_Pythia.png', description: 'Kính mát gọng acetate đen dày bản, tròng chống tia UV400.', stock: 12 },
+  { id: 12, name: 'Kính Argus', category: 'ACCESSORY', price: 680000, image: './images/12_Kinh_Argus.png', description: 'Kính dáng mắt mèo sắc sảo kết hợp chi tiết kim loại hai bên.', stock: 12 },
+  { id: 13, name: 'Nhẫn Olympus', category: 'JEWELRY', price: 550000, image: './images/13_Nhan_Olympus.png', description: 'Nhẫn bản lớn khắc họa tiết đền đài cổ đại, hoàn thiện mờ.', stock: 14 },
+  { id: 14, name: 'Bông Tai Astra', category: 'JEWELRY', price: 290000, image: './images/14_Bong_tai_Astra.png', description: 'Khuyên tai dáng thả hình ngôi sao bốn cánh thép không gỉ.', stock: 25 },
+  { id: 15, name: 'Bông Tai Vesper', category: 'JEWELRY', price: 310000, image: './images/15_Bong_tai_Vesper.png', description: 'Khuyên tai khoen tròn đính charm thánh giá cách điệu.', stock: 25 },
+  { id: 16, name: 'Bộ Xí Ngầu Moira', category: 'ACCESSORY', price: 350000, image: './images/16_Bo_xi_ngau_Moira.png', description: 'Bộ 5 viên xí ngầu kim loại nguyên khối kèm hộp thiếc.', stock: 10 },
+  { id: 17, name: 'Zippo Hestia', category: 'ACCESSORY', price: 750000, image: './images/17_Zippo_Hestia.png', description: 'Vỏ bật lửa kim loại chạm khắc nổi hai mặt phong cách cổ điển.', stock: 8 },
+  { id: 18, name: 'Túi Xách Lyra', category: 'ACCESSORY', price: 820000, image: './images/18_Tui_xach_Lyra.png', description: 'Túi đeo vai da tổng hợp cao cấp kèm dây xích tháo rời.', stock: 12 }
+];
 
-  CREATE TABLE IF NOT EXISTS orders (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    customer_name TEXT NOT NULL,
-    phone TEXT NOT NULL,
-    address TEXT NOT NULL,
-    payment_method TEXT NOT NULL,
-    total_amount INTEGER NOT NULL,
-    status TEXT NOT NULL DEFAULT 'PENDING',
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-  );
-
-  CREATE TABLE IF NOT EXISTS order_items (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    order_id INTEGER NOT NULL,
-    product_id INTEGER NOT NULL,
-    quantity INTEGER NOT NULL CHECK(quantity > 0),
-    unit_price INTEGER NOT NULL,
-    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
-    FOREIGN KEY (product_id) REFERENCES products(id)
-  );
-`);
-
-// Nạp 18 sản phẩm mẫu nếu DB trống
-const count = db.prepare('SELECT COUNT(*) AS total FROM products').get().total;
-if (count === 0) {
-  const seedProducts = [
-    ['Hoodie Helios', 'CLOTHING', 790000, './images/01_Hoodie_Helios.png', 'Áo hoodie nỉ chân cua dày dặn, form rộng in họa tiết Helios.', 15],
-    ['Áo Thun Dawn', 'CLOTHING', 390000, './images/02_Ao_thun_Dawn.png', 'Áo thun cotton 2 chiều định lượng cao, thoáng mát, bền form.', 25],
-    ['Nhẫn Halo', 'JEWELRY', 450000, './images/03_Nhan_Halo.png', 'Nhẫn chế tác hợp kim bạc chống gỉ, khắc nổi biểu tượng Halo.', 18],
-    ['Dây Chuyền Lunar', 'JEWELRY', 520000, './images/04_Day_chuyen_Lunar.png', 'Dây chuyền mặt trăng khuyết phong cách tối giản cổ điển.', 20],
-    ['Mũ Lưỡi Trai Dusk', 'ACCESSORY', 320000, './images/05_Mu_luoi_trai_Dusk.png', 'Mũ lưỡi trai vải kaki wash đen nhám, thêu nổi logo tinh xảo.', 22],
-    ['Mặt Dây Sol', 'JEWELRY', 420000, './images/06_Mat_day_Sol.png', 'Mặt dây chuyền biểu tượng mặt trời Sol chạm khắc sắc nét.', 15],
-    ['Vòng Tay Delphi', 'JEWELRY', 480000, './images/07_Vong_tay_Delphi.png', 'Vòng tay mắt xích kim loại tông tối, khóa bấm chắc chắn.', 16],
-    ['Quần Boxer Nyx', 'CLOTHING', 220000, './images/08_Quan_boxer_Nyx.png', 'Quần boxer chất liệu thun lạnh co giãn 4 chiều, đai dệt Apollo.', 30],
-    ['Quần Short Erebus', 'CLOTHING', 460000, './images/09_Quan_short_Erebus.png', 'Quần short dáng suông thoải mái, túi sâu tiện dụng.', 20],
-    ['Balo Python', 'ACCESSORY', 890000, './images/10_Balo_Python.png', 'Balo chống thấm nước, ngăn chống sốc laptop 15.6 inch.', 10],
-    ['Kính Pythia', 'ACCESSORY', 650000, './images/11_Kinh_Pythia.png', 'Kính gọng dày phong cách cổ điển, tròng chống tia UV400.', 12],
-    ['Kính Argus', 'ACCESSORY', 680000, './images/12_Kinh_Argus.png', 'Kính mắt dáng thanh mảnh góc cạnh, gọng kim loại chắc chắn.', 12],
-    ['Nhẫn Olympus', 'JEWELRY', 550000, './images/13_Nhan_Olympus.png', 'Nhẫn bản dày khắc họa tiết đỉnh Olympus dành cho nam & nữ.', 14],
-    ['Bông Tai Astra', 'JEWELRY', 290000, './images/14_Bong_tai_Astra.png', 'Bông tai dáng thả tạo hình ngôi sao Astra, chất liệu an toàn cho da.', 25],
-    ['Bông Tai Vesper', 'JEWELRY', 310000, './images/15_Bong_tai_Vesper.png', 'Bông tai thiết kế tối giản sắc sảo, dễ phối đồ hằng ngày.', 25],
-    ['Bộ Xí Ngầu Moira', 'ACCESSORY', 350000, './images/16_Bo_xi_ngau_Moira.png', 'Bộ xí ngầu sưu tầm đúc nguyên khối kèm hộp đựng phiên bản Moira.', 10],
-    ['Zippo Hestia', 'ACCESSORY', 750000, './images/17_Zippo_Hestia.png', 'Bật lửa vỏ kim loại khắc chìm họa tiết ngọn lửa Hestia.', 8],
-    ['Túi Xách Lyra', 'ACCESSORY', 820000, './images/18_Tui_xach_Lyra.png', 'Túi xách đeo chéo chất liệu da PU cao cấp chống trầy xước.', 12]
-  ];
-
-  const insert = db.prepare('INSERT INTO products (name, category, price, image, description, stock) VALUES (?, ?, ?, ?, ?, ?)');
-  db.transaction((items) => { for (const item of items) insert.run(...item); })(seedProducts);
-}
-
-// Middleware kiểm tra quyền Admin
-function requireAdmin(req, res, next) {
-  if (req.headers['x-admin-key'] !== ADMIN_KEY) {
-    return res.status(401).json({ error: 'Sai mật khẩu quản trị!' });
+const readDB = () => {
+  if (!fs.existsSync(DB_FILE)) {
+    const init = { products: seedProducts, orders: [] };
+    fs.writeFileSync(DB_FILE, JSON.stringify(init, null, 2), 'utf8');
+    return init;
   }
-  next();
-}
+  return JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+};
+const writeDB = (data) => fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2), 'utf8');
+readDB();
 
-// --- API CÔNG KHAI (KHÁCH HÀNG) ---
-app.get('/api/products', (req, res) => {
-  const rows = db.prepare('SELECT * FROM products ORDER BY id ASC').all();
-  res.json(rows);
-});
+const requireAdmin = (req, res, next) =>
+  req.headers['x-admin-key'] === ADMIN_KEY ? next() : res.status(401).json({ error: 'Sai mật khẩu quản trị!' });
+
+// API Công khai
+app.get('/api/products', (req, res) => res.json(readDB().products));
 
 app.post('/api/orders', (req, res) => {
   const { customer_name, phone, address, payment_method, items } = req.body;
-  if (!customer_name || !phone || !address || !Array.isArray(items) || items.length === 0) {
-    return res.status(400).json({ error: 'Vui lòng điền đầy đủ thông tin nhận hàng!' });
+  if (!customer_name || !phone || !address || !Array.isArray(items) || !items.length) {
+    return res.status(400).json({ error: 'Vui lòng điền đủ thông tin nhận hàng!' });
   }
 
-  const createOrderTx = db.transaction(() => {
-    let totalAmount = 0;
-    const verifiedItems = [];
-    const getProduct = db.prepare('SELECT * FROM products WHERE id = ?');
-    const updateStock = db.prepare('UPDATE products SET stock = stock - ? WHERE id = ?');
+  const db = readDB();
+  let total = 0;
+  const verified = [];
 
-    for (const item of items) {
-      const dbProduct = getProduct.get(item.id);
-      if (!dbProduct) throw new Error(`Sản phẩm ID ${item.id} không tồn tại.`);
-      if (dbProduct.stock < item.qty) throw new Error(`"${dbProduct.name}" chỉ còn ${dbProduct.stock} sản phẩm.`);
+  for (const item of items) {
+    const p = db.products.find((x) => x.id === Number(item.id));
+    if (!p) return res.status(400).json({ error: `Sản phẩm ID ${item.id} không tồn tại.` });
+    if (p.stock < item.qty) return res.status(400).json({ error: `"${p.name}" chỉ còn ${p.stock} sản phẩm.` });
+    total += p.price * item.qty;
+    verified.push({ product_id: p.id, name: p.name, quantity: item.qty, unit_price: p.price });
+  }
 
-      totalAmount += dbProduct.price * item.qty;
-      verifiedItems.push({ product_id: dbProduct.id, quantity: item.qty, unit_price: dbProduct.price });
-      updateStock.run(item.qty, dbProduct.id);
-    }
+  verified.forEach((v) => { db.products.find((p) => p.id === v.product_id).stock -= v.quantity; });
 
-    const orderInfo = db.prepare(
-      'INSERT INTO orders (customer_name, phone, address, payment_method, total_amount) VALUES (?, ?, ?, ?, ?)'
-    ).run(customer_name, phone, address, payment_method || 'COD', totalAmount);
-
-    const orderId = orderInfo.lastInsertRowid;
-    const insertItem = db.prepare('INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES (?, ?, ?, ?)');
-    for (const vi of verifiedItems) insertItem.run(orderId, vi.product_id, vi.quantity, vi.unit_price);
-
-    return orderId;
+  const orderId = db.orders.length ? Math.max(...db.orders.map((o) => o.id)) + 1 : 1;
+  db.orders.push({
+    id: orderId, customer_name, phone, address,
+    payment_method: payment_method || 'COD',
+    total_amount: total, status: 'PENDING',
+    created_at: new Date().toISOString(), items: verified
   });
 
-  try {
-    const orderId = createOrderTx();
-    res.status(201).json({ success: true, orderId });
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
+  writeDB(db);
+  res.status(201).json({ success: true, orderId });
 });
 
-// Tra cứu đơn hàng theo Số điện thoại
 app.get('/api/orders/lookup', (req, res) => {
   const phone = (req.query.phone || '').trim();
-  if (!phone) return res.status(400).json({ error: 'Vui lòng nhập số điện thoại!' });
-
-  const orders = db.prepare('SELECT * FROM orders WHERE phone = ? ORDER BY id DESC').all(phone);
-  const getItems = db.prepare(`
-    SELECT p.name, oi.quantity, oi.unit_price
-    FROM order_items oi JOIN products p ON oi.product_id = p.id
-    WHERE oi.order_id = ?
-  `);
-
-  res.json(orders.map((o) => ({ ...o, items: getItems.all(o.id) })));
+  res.json(readDB().orders.filter((o) => o.phone === phone).sort((a, b) => b.id - a.id));
 });
 
-// --- API QUẢN TRỊ (ADMIN) ---
-app.post('/api/admin/login', (req, res) => {
-  if (req.body.password === ADMIN_KEY) return res.json({ success: true });
-  res.status(401).json({ error: 'Mật khẩu không chính xác!' });
-});
+// API Quản trị
+app.post('/api/admin/login', (req, res) =>
+  req.body.password === ADMIN_KEY ? res.json({ success: true }) : res.status(401).json({ error: 'Sai mật khẩu!' })
+);
 
-app.get('/api/orders', requireAdmin, (req, res) => {
-  const orders = db.prepare('SELECT * FROM orders ORDER BY id DESC').all();
-  const getItems = db.prepare(`
-    SELECT oi.product_id, p.name, oi.quantity, oi.unit_price
-    FROM order_items oi JOIN products p ON oi.product_id = p.id
-    WHERE oi.order_id = ?
-  `);
-  res.json(orders.map((o) => ({ ...o, items: getItems.all(o.id) })));
-});
+app.get('/api/orders', requireAdmin, (req, res) =>
+  res.json([...readDB().orders].sort((a, b) => b.id - a.id))
+);
 
 app.patch('/api/orders/:id/status', requireAdmin, (req, res) => {
   const { status } = req.body;
-  const valid = ['PENDING', 'SHIPPING', 'COMPLETED', 'CANCELLED'];
-  if (!valid.includes(status)) return res.status(400).json({ error: 'Trạng thái không hợp lệ!' });
-
-  const tx = db.transaction(() => {
-    const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(req.params.id);
-    if (!order) throw new Error('Không tìm thấy đơn hàng!');
-
-    if (status === 'CANCELLED' && order.status !== 'CANCELLED') {
-      const items = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(order.id);
-      const restore = db.prepare('UPDATE products SET stock = stock + ? WHERE id = ?');
-      for (const item of items) restore.run(item.quantity, item.product_id);
-    }
-    db.prepare('UPDATE orders SET status = ? WHERE id = ?').run(status, order.id);
-  });
-
-  try {
-    tx();
-    res.json({ success: true });
-  } catch (err) {
-    res.status(400).json({ error: err.message });
+  if (!['PENDING', 'SHIPPING', 'COMPLETED', 'CANCELLED'].includes(status)) {
+    return res.status(400).json({ error: 'Trạng thái không hợp lệ!' });
   }
+  const db = readDB();
+  const order = db.orders.find((o) => o.id === Number(req.params.id));
+  if (!order) return res.status(404).json({ error: 'Không tìm thấy đơn hàng!' });
+
+  if (status === 'CANCELLED' && order.status !== 'CANCELLED') {
+    order.items.forEach((i) => {
+      const p = db.products.find((x) => x.id === i.product_id);
+      if (p) p.stock += i.quantity;
+    });
+  }
+  order.status = status;
+  writeDB(db);
+  res.json({ success: true });
 });
 
 app.post('/api/products', requireAdmin, (req, res) => {
@@ -188,21 +121,102 @@ app.post('/api/products', requireAdmin, (req, res) => {
   if (!name || !category || price == null || !image) {
     return res.status(400).json({ error: 'Thiếu thông tin sản phẩm!' });
   }
-  const info = db.prepare(
-    'INSERT INTO products (name, category, price, image, description, stock) VALUES (?, ?, ?, ?, ?, ?)'
-  ).run(name, category, Number(price), image, description || '', Number(stock) || 0);
-  res.status(201).json({ success: true, id: info.lastInsertRowid });
+  const db = readDB();
+  const id = db.products.length ? Math.max(...db.products.map((p) => p.id)) + 1 : 1;
+  db.products.push({ id, name: name.trim(), category, price: Number(price), image: image.trim(), description: (description || '').trim(), stock: Number(stock) || 10 });
+  writeDB(db);
+  res.status(201).json({ success: true });
 });
 
 app.delete('/api/products/:id', requireAdmin, (req, res) => {
-  try {
-    const info = db.prepare('DELETE FROM products WHERE id = ?').run(req.params.id);
-    if (info.changes === 0) return res.status(404).json({ error: 'Không tìm thấy sản phẩm!' });
-    res.json({ success: true });
-  } catch (err) {
-    res.status(400).json({ error: 'Không thể xóa sản phẩm đã có người đặt mua!' });
+  const id = Number(req.params.id);
+  const db = readDB();
+  if (db.orders.some((o) => o.items.some((i) => i.product_id === id))) {
+    return res.status(400).json({ error: 'Không thể xóa sản phẩm đã có người đặt mua!' });
   }
+  const len = db.products.length;
+  db.products = db.products.filter((p) => p.id !== id);
+  if (db.products.length === len) return res.status(404).json({ error: 'Không tìm thấy sản phẩm!' });
+  writeDB(db);
+  res.json({ success: true });
+});
+// API nhận và xem tin nhắn liên hệ
+app.post('/api/contacts', (req, res) => {
+  const { name, email, message } = req.body;
+  if (!name || !email || !message) {
+    return res.status(400).json({ error: 'Vui lòng nhập đầy đủ thông tin!' });
+  }
+  const db = readDB();
+  if (!Array.isArray(db.contacts)) db.contacts = [];
+  db.contacts.unshift({
+    id: db.contacts.length + 1,
+    name: name.trim(),
+    email: email.trim(),
+    message: message.trim(),
+    created_at: new Date().toLocaleString('vi-VN')
+  });
+  writeDB(db);
+  res.status(201).json({ success: true });
 });
 
-const PORT = 3000;
-app.listen(PORT, () => console.log(`Apollo Store chạy tại: http://localhost:${PORT}`));
+app.get('/api/contacts', requireAdmin, (req, res) => {
+  const db = readDB();
+  res.json(db.contacts || []);
+});
+
+app.listen(PORT, () => console.log(`Apollo Store running on port ${PORT}`));
+// Hàm đổi mật khẩu chuẩn SHA-256 (không lưu mật khẩu thô)
+const hashPw = (pw) => crypto.createHash('sha256').update(String(pw) + 'apollo_salt_2026').digest('hex');
+
+// API Đăng ký tài khoản khách hàng
+app.post('/api/auth/register', (req, res) => {
+  const { name, phone, address, password } = req.body;
+  if (!name || !phone || !address || !password) {
+    return res.status(400).json({ error: 'Vui lòng điền đầy đủ thông tin!' });
+  }
+  if (!/^0\d{9}$/.test(phone.trim())) {
+    return res.status(400).json({ error: 'Số điện thoại phải gồm 10 chữ số bắt đầu bằng 0!' });
+  }
+  if (password.length < 4) {
+    return res.status(400).json({ error: 'Mật khẩu phải từ 4 ký tự trở lên!' });
+  }
+
+  const db = readDB();
+  if (!Array.isArray(db.users)) db.users = [];
+  if (db.users.some((u) => u.phone === phone.trim())) {
+    return res.status(400).json({ error: 'Số điện thoại này đã được đăng ký!' });
+  }
+
+  const newUser = {
+    id: db.users.length ? Math.max(...db.users.map((u) => u.id)) + 1 : 1,
+    name: name.trim(),
+    phone: phone.trim(),
+    address: address.trim(),
+    password: hashPw(password),
+    created_at: new Date().toISOString()
+  };
+  db.users.push(newUser);
+  writeDB(db);
+
+  res.status(201).json({
+    success: true,
+    user: { id: newUser.id, name: newUser.name, phone: newUser.phone, address: newUser.address }
+  });
+});
+
+// API Đăng nhập khách hàng
+app.post('/api/auth/login', (req, res) => {
+  const { phone, password } = req.body;
+  if (!phone || !password) {
+    return res.status(400).json({ error: 'Vui lòng nhập SĐT và mật khẩu!' });
+  }
+  const db = readDB();
+  const user = (db.users || []).find((u) => u.phone === phone.trim() && u.password === hashPw(password));
+  if (!user) {
+    return res.status(401).json({ error: 'Sai số điện thoại hoặc mật khẩu!' });
+  }
+  res.json({
+    success: true,
+    user: { id: user.id, name: user.name, phone: user.phone, address: user.address }
+  });
+});
