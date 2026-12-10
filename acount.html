@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tài Khoản Thành Viên — APOLLO STORE</title>
+  <link rel="icon" type="image/jpeg" href="./images/logo.jpg" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&family=Pirata+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body style="margin:0;color:#f2f2f2;font-family:'Inter',sans-serif;">
+  <div class="bg"></div>
+
+  <header>
+    <a href="./index.html" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;">
+      <div class="mark"></div>
+      <span style="font-family:'Pirata One',serif;font-size:1.7rem;letter-spacing:2px;">APOLLO</span>
+    </a>
+    <nav style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+      <a href="./index.html">Trang chủ</a>
+      <a href="./about.html">Thương hiệu</a>
+      <a href="./tracking.html">Tra cứu đơn</a>
+      <a href="./contact.html">Liên hệ</a>
+      <a href="./admin.html" style="color:#a6a6a6;font-size:0.85rem;">Quản trị</a>
+      <a href="./cart.html" style="background:#9b1c2c;color:#fff;padding:9px 16px;border-radius:4px;font-weight:600;text-decoration:none;">
+        Giỏ hàng (<span id="nav-cart-count">0</span>)
+      </a>
+    </nav>
+  </header>
+
+  <main style="max-width:960px;margin:0 auto;padding:50px 20px 70px;">
+    <!-- Giao diện khi CHƯA đăng nhập -->
+    <div id="guest-view" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:28px;">
+      <form id="login-form" class="fbox" style="background:#141414;border:1px solid #262626;border-radius:8px;padding:26px;display:flex;flex-direction:column;gap:13px;">
+        <h2 style="margin:0 0 6px;font-family:'Cormorant Garamond',serif;color:#c2283b;">ĐĂNG NHẬP THÀNH VIÊN</h2>
+        <input type="tel" name="phone" placeholder="Số điện thoại đăng ký *" required style="padding:11px;background:#0a0a0a;border:1px solid #333;color:#fff;border-radius:4px;" />
+        <input type="password" name="password" placeholder="Mật khẩu *" required style="padding:11px;background:#0a0a0a;border:1px solid #333;color:#fff;border-radius:4px;" />
+        <button type="submit" style="background:#9b1c2c;color:#fff;border:none;padding:12px;border-radius:4px;font-weight:600;cursor:pointer;">ĐĂNG NHẬP</button>
+      </form>
+
+      <form id="register-form" class="fbox" style="background:#141414;border:1px solid #262626;border-radius:8px;padding:26px;display:flex;flex-direction:column;gap:13px;">
+        <h2 style="margin:0 0 6px;font-family:'Cormorant Garamond',serif;color:#fff;">ĐĂNG KÝ TÀI KHOẢN MỚI</h2>
+        <input type="text" name="name" placeholder="Họ và tên *" required style="padding:11px;background:#0a0a0a;border:1px solid #333;color:#fff;border-radius:4px;" />
+        <input type="tel" name="phone" placeholder="Số điện thoại (10 chữ số) *" required style="padding:11px;background:#0a0a0a;border:1px solid #333;color:#fff;border-radius:4px;" />
+        <input type="text" name="address" placeholder="Địa chỉ nhận hàng mặc định *" required style="padding:11px;background:#0a0a0a;border:1px solid #333;color:#fff;border-radius:4px;" />
+        <input type="password" name="password" placeholder="Mật khẩu (tối thiểu 4 ký tự) *" required style="padding:11px;background:#0a0a0a;border:1px solid #333;color:#fff;border-radius:4px;" />
+        <button type="submit" style="background:#262626;color:#fff;border:1px solid #444;padding:12px;border-radius:4px;font-weight:600;cursor:pointer;">TẠO TÀI KHOẢN</button>
+      </form>
+    </div>
+
+    <!-- Giao diện khi ĐÃ đăng nhập -->
+    <div id="member-view" style="display:none;">
+      <div style="background:#141414;border:1px solid #262626;border-radius:8px;padding:24px;margin-bottom:28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+        <div>
+          <h2 id="profile-name" style="margin:0 0 6px;font-family:'Cormorant Garamond',serif;color:#e5a93c;font-size:1.8rem;"></h2>
+          <div id="profile-info" style="color:#bbb;font-size:0.95rem;line-height:1.6;"></div>
+        </div>
+        <button id="logout-btn" style="background:#262626;color:#fff;border:1px solid #444;padding:10px 20px;border-radius:4px;cursor:pointer;">Đăng xuất</button>
+      </div>
+
+      <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;margin-bottom:14px;">LỊCH SỬ ĐƠN HÀNG CỦA BẠN</h3>
+      <div id="member-orders"></div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <footer style="text-align:center;padding:24px;font-size:0.9rem;line-height:1.6;">
+    <div>© 2026 APOLLO STORE.</div>
+    <div style="color:#999;">Lưu ý: Đây là sản phẩm đồ án / bài tập môn học phục vụ mục đích học tập, không thực hiện giao dịch mua bán thương mại thật.</div>
+  </footer>
+
+  <script src="./auth.js"></script>
+  <script>
+    const cart = JSON.parse(localStorage.getItem('apollo_cart')) || [];
+    document.getElementById('nav-cart-count').textContent = cart.reduce((s, i) => s + i.qty, 0);
+
+    const statusMap = { PENDING: 'Chờ xác nhận', SHIPPING: 'Đang giao hàng', COMPLETED: 'Đã giao thành công', CANCELLED: 'Đã hủy đơn' };
+    const formatVND = (n) => Number(n).toLocaleString('vi-VN') + ' ₫';
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    async function renderAccount() {
+      const user = JSON.parse(localStorage.getItem('apollo_user') || 'null');
+      if (!user) {
+        document.getElementById('guest-view').style.display = 'grid';
+        document.getElementById('member-view').style.display = 'none';
+        return;
+      }
+
+      document.getElementById('guest-view').style.display = 'none';
+      document.getElementById('member-view').style.display = 'block';
+      document.getElementById('profile-name').textContent = `Xin chào, ${user.name}`;
+      document.getElementById('profile-info').innerHTML = `Số điện thoại: <strong>${user.phone}</strong><br>Địa chỉ mặc định: ${user.address}`;
+
+      const res = await fetch(`/api/orders/lookup?phone=${encodeURIComponent(user.phone)}`);
+      const orders = await res.json();
+      const box = document.getElementById('member-orders');
+      box.innerHTML = orders.length ? orders.map((o) => `
+        <div style="background:#141414;border:1px solid #2b2b2b;border-radius:8px;padding:16px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+            <strong style="color:#c2283b;">MÃ ĐƠN #${o.id}</strong>
+            <span style="background:#262626;padding:3px 10px;border-radius:4px;font-size:0.85rem;">${statusMap[o.status] || o.status}</span>
+          </div>
+          ${o.items.map((i) => `<div style="color:#ccc;font-size:0.9rem;">• ${i.name} × ${i.quantity} — ${formatVND(i.unit_price * i.quantity)}</div>`).join('')}
+          <div style="text-align:right;font-weight:700;margin-top:8px;">Tổng: <span style="color:#c2283b;">${formatVND(o.total_amount)}</span></div>
+        </div>
+      `).join('') : '<p style="color:#888;">Bạn chưa có đơn hàng nào. <a href="./index.html#products" style="color:#c2283b;">Mua sắm ngay</a></p>';
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(e.target));
+      const res = await fetch('/api/auth/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) return showToast(data.error);
+      localStorage.setItem('apollo_user', JSON.stringify(data.user));
+      location.reload();
+    });
+
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(e.target));
+      const res = await fetch('/api/auth/register', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) return showToast(data.error);
+      localStorage.setItem('apollo_user', JSON.stringify(data.user));
+      location.reload();
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      localStorage.removeItem('apollo_user');
+      location.reload();
+    });
+
+    renderAccount();
+  </script>
+</body>
+</html>

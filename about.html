@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Câu Chuyện Thương Hiệu — APOLLO STORE</title>
+  <link rel="icon" type="image/jpeg" href="./images/logo.jpg" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&family=Pirata+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body style="margin:0;color:#f2f2f2;font-family:'Inter',sans-serif;">
+  <div class="bg"></div>
+
+  <header>
+    <a href="./index.html" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;">
+      <div class="mark"></div>
+      <span style="font-family:'Pirata One',serif;font-size:1.7rem;letter-spacing:2px;">APOLLO</span>
+    </a>
+    <nav style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+      <a href="./index.html">Trang chủ</a>
+      <a href="./about.html" style="color:#c2283b;">Thương hiệu</a>
+      <a href="./tracking.html">Tra cứu đơn</a>
+      <a href="./contact.html">Liên hệ</a>
+      <a href="./admin.html" style="color:#a6a6a6;font-size:0.85rem;">Quản trị</a>
+      <a href="./cart.html" style="background:#9b1c2c;color:#fff;padding:9px 16px;border-radius:4px;font-weight:600;text-decoration:none;">
+        Giỏ hàng (<span id="nav-cart-count">0</span>)
+      </a>
+    </nav>
+  </header>
+
+  <main style="max-width:960px;margin:0 auto;padding:50px 20px 70px;">
+    <section style="text-align:center;margin-bottom:48px;">
+      <h1 style="font-family:'Pirata One',serif;font-size:3rem;letter-spacing:2px;margin:0 0 12px;">DI SẢN & BÓNG TỐI</h1>
+      <p style="color:#b5b5b5;max-width:640px;margin:0 auto;line-height:1.7;">
+        APOLLO ARCHIVE ra đời từ cảm hứng giao thoa giữa kiến trúc thần thoại Hy Lạp cổ đại và ngôn ngữ thiết kế Dark Gothic đương đại.
+      </p>
+    </section>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-bottom:40px;">
+      <div style="background:#141414;border:1px solid #262626;border-radius:8px;padding:24px;">
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:#c2283b;margin-top:0;">01. Chế Tác Kim Hoàn</h3>
+        <p style="color:#bbb;line-height:1.65;margin-bottom:0;">
+          Các dòng nhẫn Halo, Olympus hay dây chuyền Lunar được đúc khuôn nguyên khối từ hợp kim bạc không gỉ, xử lý oxy hóa tạo chiều sâu cổ điển trên từng đường khắc.
+        </p>
+      </div>
+      <div style="background:#141414;border:1px solid #262626;border-radius:8px;padding:24px;">
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:#c2283b;margin-top:0;">02. Phom Dáng Trang Phục</h3>
+        <p style="color:#bbb;line-height:1.65;margin-bottom:0;">
+          Sử dụng vải nỉ chân cua định lượng cao và cotton 2 chiều giữ đứng phom dáng, tối ưu độ bền màu đen tuyền sau nhiều lần giặt.
+        </p>
+      </div>
+      <div style="background:#141414;border:1px solid #262626;border-radius:8px;padding:24px;">
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:#c2283b;margin-top:0;">03. Vật Phẩm Sưu Tầm</h3>
+        <p style="color:#bbb;line-height:1.65;margin-bottom:0;">
+          Từ bật lửa Zippo Hestia đến bộ xí ngầu Moira, mỗi phụ kiện đều được sản xuất giới hạn kèm hộp đựng riêng biệt dành cho người sưu tầm.
+        </p>
+      </div>
+    </div>
+
+    <div style="text-align:center;">
+      <a href="./index.html#products" style="background:#9b1c2c;color:#fff;padding:13px 28px;border-radius:4px;text-decoration:none;font-weight:600;display:inline-block;">
+        Khám phá 18 thiết kế →
+      </a>
+    </div>
+  </main>
+
+  <footer style="text-align:center;padding:24px;font-size:0.9rem;line-height:1.6;">
+    <div>© 2026 APOLLO STORE.</div>
+    <div style="color:#999;">Lưu ý: Đây là sản phẩm đồ án / bài tập môn học phục vụ mục đích học tập, không thực hiện giao dịch mua bán thương mại thật.</div>
+  </footer>
+
+  <script>
+    const cart = JSON.parse(localStorage.getItem('apollo_cart')) || [];
+    document.getElementById('nav-cart-count').textContent = cart.reduce((s, i) => s + i.qty, 0);
+  </script>
+  <script src="./auth.js"></script>
+</body>
+</html>

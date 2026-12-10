@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tra Cứu Đơn Hàng — APOLLO STORE</title>
+  <link rel="icon" type="image/jpeg" href="./images/logo.jpg" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&family=Pirata+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body style="margin:0;color:#f2f2f2;font-family:'Inter',sans-serif;">
+  <div class="bg"></div>
+
+  <header>
+    <a href="./index.html" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;">
+      <div class="mark"></div>
+      <span style="font-family:'Pirata One',serif;font-size:1.7rem;letter-spacing:2px;">APOLLO</span>
+    </a>
+    <nav style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+      <a href="./index.html">Trang chủ</a>
+      <a href="./about.html">Thương hiệu</a>
+      <a href="./tracking.html" style="color:#c2283b;">Tra cứu đơn</a>
+      <a href="./contact.html">Liên hệ</a>
+      <a href="./admin.html" style="color:#a6a6a6;font-size:0.85rem;">Quản trị</a>
+      <a href="./cart.html" style="background:#9b1c2c;color:#fff;padding:9px 16px;border-radius:4px;font-weight:600;text-decoration:none;">
+        Giỏ hàng (<span id="nav-cart-count">0</span>)
+      </a>
+    </nav>
+  </header>
+
+  <main style="max-width:760px;margin:0 auto;padding:50px 20px 70px;">
+    <h1 style="font-family:'Cormorant Garamond',serif;font-size:2.3rem;margin:0 0 10px;text-align:center;">TRA CỨU HÀNH TRÌNH ĐƠN HÀNG</h1>
+    <p style="color:#aaa;text-align:center;margin:0 0 28px;">Nhập số điện thoại bạn đã dùng lúc đặt hàng để kiểm tra trạng thái xử lý theo thời gian thực.</p>
+
+    <form id="track-form" style="display:flex;gap:10px;margin-bottom:28px;">
+      <input id="track-phone" type="tel" placeholder="Ví dụ: 0909123456" required style="flex:1;padding:12px 14px;background:#141414;border:1px solid #333;color:#fff;border-radius:4px;font-size:1rem;" />
+      <button type="submit" style="background:#9b1c2c;color:#fff;border:none;padding:12px 26px;border-radius:4px;font-weight:600;cursor:pointer;">Kiểm tra</button>
+    </form>
+
+    <div id="track-results"></div>
+
+    <section style="margin-top:48px;background:#141414;border:1px solid #262626;border-radius:8px;padding:24px;">
+      <h3 style="margin-top:0;color:#c2283b;">CHÍNH SÁCH GIAO HÀNG & ĐỔI TRẢ (MÔ PHỎNG)</h3>
+      <ul style="color:#bbb;line-height:1.8;padding-left:20px;margin-bottom:0;">
+        <li>Thời gian giao hàng dự kiến từ 2 – 4 ngày làm việc trên toàn quốc.</li>
+        <li>Hỗ trợ đổi kích cỡ hoặc đổi sản phẩm lỗi trong vòng 07 ngày kể từ khi nhận hàng.</li>
+        <li>Trang sức hợp kim bạc Apollo được bảo hành làm sáng bề mặt trọn đời.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer style="text-align:center;padding:24px;font-size:0.9rem;line-height:1.6;">
+    <div>© 2026 APOLLO STORE.</div>
+    <div style="color:#999;">Lưu ý: Đây là sản phẩm đồ án / bài tập môn học phục vụ mục đích học tập, không thực hiện giao dịch mua bán thương mại thật.</div>
+  </footer>
+
+  <script>
+    const cart = JSON.parse(localStorage.getItem('apollo_cart')) || [];
+    document.getElementById('nav-cart-count').textContent = cart.reduce((s, i) => s + i.qty, 0);
+
+    const statusMap = {
+      PENDING: 'Chờ xác nhận',
+      SHIPPING: 'Đang giao hàng',
+      COMPLETED: 'Đã giao thành công',
+      CANCELLED: 'Đã hủy đơn'
+    };
+    const formatVND = (n) => Number(n).toLocaleString('vi-VN') + ' ₫';
+
+    document.getElementById('track-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const phone = document.getElementById('track-phone').value.trim();
+      const box = document.getElementById('track-results');
+      box.innerHTML = '<p style="color:#888;text-align:center;">Đang truy vấn dữ liệu...</p>';
+
+      const res = await fetch(`/api/orders/lookup?phone=${encodeURIComponent(phone)}`);
+      const orders = await res.json();
+
+      if (!orders.length) {
+        box.innerHTML = '<p style="color:#888;text-align:center;padding:20px;background:#141414;border-radius:6px;">Không tìm thấy đơn hàng nào gắn với số điện thoại này.</p>';
+        return;
+      }
+
+      box.innerHTML = orders.map((o) => `
+        <div style="background:#141414;border:1px solid #2e2e2e;border-radius:8px;padding:18px;margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="color:#c2283b;font-size:1.1rem;">MÃ ĐƠN #${o.id}</strong>
+            <span style="background:#262626;padding:4px 10px;border-radius:4px;font-size:0.85rem;font-weight:600;">${statusMap[o.status] || o.status}</span>
+          </div>
+          <div style="color:#aaa;font-size:0.9rem;margin-bottom:10px;">Người nhận: ${o.customer_name} — Địa chỉ: ${o.address}</div>
+          <div style="border-top:1px dashed #2a2a2a;padding-top:8px;font-size:0.92rem;">
+            ${o.items.map((i) => `<div style="margin:4px 0;">• ${i.name} × ${i.quantity} — <strong>${formatVND(i.unit_price * i.quantity)}</strong></div>`).join('')}
+          </div>
+          <div style="text-align:right;font-size:1.05rem;font-weight:700;margin-top:10px;color:#fff;">
+            Tổng cộng: <span style="color:#c2283b;">${formatVND(o.total_amount)}</span>
+          </div>
+        </div>
+      `).join('');
+    });
+  </script>
+  <script src="./auth.js"></script>
+</body>
+</html>
